@@ -163,3 +163,27 @@ EifelRP is an unofficial, fan-made open-source companion tool and is not affilia
 ## License
 
 Released free and open source under the [MIT License](LICENSE).
+
+
+---
+
+## NEXUS RP — Career Network (development)
+
+NEXUS RP is being integrated directly into EifelRP while retaining the existing telemetry, economy, Blitzer enforcement, contracts, garage, Nordschleife and CarPlay systems.
+
+### Current development branch
+
+- Branch: `nexus-rp-development`
+- Career dashboard: `http://127.0.0.1:8765/nexus.html`
+- API snapshot: `GET /api/nexus`
+- Claim a verified career objective: `POST /api/nexus/objectives/claim` with JSON `{"objective_id":"first_contract"}`
+
+NEXUS reputation synchronizes from existing career activity: completed contracts and valid Nordschleife laps award XP, clean distance builds reputation, and speeding tickets reduce it. Objective rewards are checked against the existing SQLite career records on the server; the browser cannot simply submit an arbitrary XP amount.
+
+The phone home screen and main dashboard both link to NEXUS RP. The NEXUS profile and objective claims are stored in the existing EifelRP SQLite database, in separate `nexus_*` tables.
+
+### Preinstalled EvoRadio presets
+
+The existing CarPlay station directory now includes Bassdrive Worldwide, DNBRADIO 24/7, BOX Chillwave and Radio Caprice Chillwave alongside the original Eifel FM presets. Internet streams are third-party services and may change availability independently of EifelRP.
+
+This branch is an active development build, not yet a tested release.
