@@ -48,6 +48,10 @@ class NexusCareer:
                 claimed_at TEXT NOT NULL,
                 xp_awarded INTEGER NOT NULL
             );
+            CREATE TABLE IF NOT EXISTS nexus_counters (
+                metric TEXT PRIMARY KEY,
+                value REAL NOT NULL DEFAULT 0
+            );
         """)
         now = _now()
         self.conn.execute(
@@ -62,6 +66,7 @@ class NexusCareer:
               (SELECT COUNT(*) FROM contract_history) AS contracts,
               (SELECT COUNT(*) FROM nordschleife_laps WHERE valid = 1) AS laps,
               (SELECT COUNT(*) FROM garage_cars) AS cars,
+              (SELECT COUNT(*) FROM tickets) AS tickets,
               (SELECT COALESCE(clean_km, 0) FROM wallet WHERE id = 1) AS clean_km,
               (SELECT COALESCE(total_earned, 0) FROM wallet WHERE id = 1) AS total_earned,
               (SELECT COALESCE(total_fines, 0) FROM wallet WHERE id = 1) AS total_fines
@@ -70,12 +75,44 @@ class NexusCareer:
             "contracts": int(row["contracts"] or 0),
             "laps": int(row["laps"] or 0),
             "cars": int(row["cars"] or 0),
+            "tickets": int(row["tickets"] or 0),
             "clean_km": round(float(row["clean_km"] or 0), 1),
             "total_earned": round(float(row["total_earned"] or 0), 2),
             "total_fines": round(float(row["total_fines"] or 0), 2),
         }
 
+    def sync_activity(self) -> None:
+        """Convert new EifelRP career activity into NEXUS reputation exactly once."""
+        stats = self._stats()
+        metrics = {
+            "contracts": float(stats["contracts"]),
+            "laps": float(stats["laps"]),
+            "tickets": float(stats["tickets"]),
+            "clean_km": float(int(float(stats["clean_km"]))),
+        }
+        rates = {"contracts": 60, "laps": 100, "tickets": -20, "clean_km": 2}
+        total_delta = 0
+        for metric, current in metrics.items():
+            row = self.conn.execute(
+                "SELECT value FROM nexus_counters WHERE metric = ?", (metric,)
+            ).fetchone()
+            previous = float(row["value"]) if row else 0.0
+            delta = max(0, int(current - previous))
+            total_delta += delta * rates[metric]
+            self.conn.execute(
+                "INSERT INTO nexus_counters (metric, value) VALUES (?, ?) "
+                "ON CONFLICT(metric) DO UPDATE SET value = excluded.value",
+                (metric, current),
+            )
+        if total_delta:
+            self.conn.execute(
+                "UPDATE nexus_profile SET xp = MAX(0, xp + ?), updated_at = ? WHERE id = 1",
+                (total_delta, _now()),
+            )
+        self.conn.commit()
+
     def snapshot(self) -> dict[str, Any]:
+        self.sync_activity()
         row = self.conn.execute("SELECT xp FROM nexus_profile WHERE id = 1").fetchone()
         xp = int(row["xp"] if row else 0)
         rank_index = max(i for i, rank in enumerate(RANKS) if xp >= rank["xp"])
