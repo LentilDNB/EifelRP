@@ -7,7 +7,8 @@ permissions:
   contents: read
 jobs:
   validate-and-package:
-    runs-on: windows-latest
+    # The archive is platform-neutral; build it on the more readily available Linux runner.
+    runs-on: ubuntu-latest
     steps:
       - name: Checkout integration branch
         uses: actions/checkout@v4
@@ -22,21 +23,26 @@ jobs:
       - name: Compile Python modules
         run: python -m compileall -q backend tools
       - name: Check JavaScript syntax
-        shell: pwsh
+        shell: bash
         run: |
-          Get-ChildItem frontend/js -Recurse -Filter *.js | ForEach-Object {
-            node --check $_.FullName
-            if ($LASTEXITCODE -ne 0) { throw "JavaScript syntax check failed: $($_.FullName)" }
-          }
+          while IFS= read -r -d '' file; do
+            node --check "$file"
+          done < <(find frontend/js -type f -name '*.js' -print0)
       - name: Build clean release archive
         run: python tools/build_release_zip.py --version v0.3.1-nexus-os
       - name: Verify save data is excluded
-        shell: pwsh
+        shell: bash
         run: |
-          $zip = "dist/eifelrp-v0.3.1-nexus-os.zip"
-          $entries = & tar -tf $zip
-          if ($entries -match "data/eifel_rpg\.db") { throw "Release archive must not contain user save data." }
-          if (-not ($entries -match "frontend/js/nexus\.js")) { throw "NEXUS frontend module missing from release archive." }
+          zip="dist/eifelrp-v0.3.1-nexus-os.zip"
+          entries="$(unzip -Z1 "$zip")"
+          if grep -Eq '(^|/)data/eifel_rpg\.db$' <<< "$entries"; then
+            echo "Release archive must not contain user save data."
+            exit 1
+          fi
+          if ! grep -Eq '(^|/)frontend/js/nexus\.js$' <<< "$entries"; then
+            echo "NEXUS frontend module missing from release archive."
+            exit 1
+          fi
       - name: Upload build artifact
         uses: actions/upload-artifact@v4
         with:
