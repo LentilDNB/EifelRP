@@ -1,0 +1,45 @@
+name: NEXUS OS validation and release build
+on:
+  push:
+    branches: [nexus-os-integration]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  validate-and-package:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout integration branch
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Compile Python modules
+        run: python -m compileall -q backend tools
+      - name: Check JavaScript syntax
+        shell: pwsh
+        run: |
+          Get-ChildItem frontend/js -Recurse -Filter *.js | ForEach-Object {
+            node --check $_.FullName
+            if ($LASTEXITCODE -ne 0) { throw "JavaScript syntax check failed: $($_.FullName)" }
+          }
+      - name: Build clean release archive
+        run: python tools/build_release_zip.py --version v0.3.1-nexus-os
+      - name: Verify save data is excluded
+        shell: pwsh
+        run: |
+          $zip = "dist/eifelrp-v0.3.1-nexus-os.zip"
+          $entries = & tar -tf $zip
+          if ($entries -match "data/eifel_rpg\.db") { throw "Release archive must not contain user save data." }
+          if (-not ($entries -match "frontend/js/nexus\.js")) { throw "NEXUS frontend module missing from release archive." }
+      - name: Upload build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: EifelRP-NEXUS-OS-v0.3.1
+          path: dist/eifelrp-v0.3.1-nexus-os.zip
+          if-no-files-found: error
