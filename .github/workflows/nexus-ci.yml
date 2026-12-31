@@ -1,7 +1,7 @@
 name: NEXUS OS validation
 on:
   push:
-    branches: [nexus-rp-development, nexus-rp-test-2]
+    branches: [nexus-rp-development, nexus-rp-test-2, nexus-os-final]
   pull_request:
     branches: [main]
 jobs:
