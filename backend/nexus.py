@@ -39,6 +39,7 @@ class NexusCareer:
         self.conn.executescript("""
             CREATE TABLE IF NOT EXISTS nexus_profile (
                 id INTEGER PRIMARY KEY CHECK (id = 1),
+                driver_name TEXT NOT NULL DEFAULT '',
                 xp INTEGER NOT NULL DEFAULT 0,
                 created_at TEXT NOT NULL,
                 updated_at TEXT NOT NULL
@@ -53,9 +54,12 @@ class NexusCareer:
                 value REAL NOT NULL DEFAULT 0
             );
         """)
+        columns = {str(row["name"]) for row in self.conn.execute("PRAGMA table_info(nexus_profile)").fetchall()}
+        if "driver_name" not in columns:
+            self.conn.execute("ALTER TABLE nexus_profile ADD COLUMN driver_name TEXT NOT NULL DEFAULT ''")
         now = _now()
         self.conn.execute(
-            "INSERT OR IGNORE INTO nexus_profile (id, xp, created_at, updated_at) VALUES (1, 0, ?, ?)",
+            "INSERT OR IGNORE INTO nexus_profile (id, driver_name, xp, created_at, updated_at) VALUES (1, '', 0, ?, ?)",
             (now, now),
         )
         self.conn.commit()
@@ -113,7 +117,8 @@ class NexusCareer:
 
     def snapshot(self) -> dict[str, Any]:
         self.sync_activity()
-        row = self.conn.execute("SELECT xp FROM nexus_profile WHERE id = 1").fetchone()
+        row = self.conn.execute("SELECT driver_name, xp FROM nexus_profile WHERE id = 1").fetchone()
+        driver_name = str(row["driver_name"] or "") if row else ""
         xp = int(row["xp"] if row else 0)
         rank_index = max(i for i, rank in enumerate(RANKS) if xp >= rank["xp"])
         rank = dict(RANKS[rank_index])
@@ -134,6 +139,7 @@ class NexusCareer:
         return {
             "product": "NEXUS OS",
             "tagline": "Powered by Eifel RP",
+            "driver_name": driver_name,
             "xp": xp,
             "rank": rank,
             "next_rank": next_rank,
@@ -149,6 +155,22 @@ class NexusCareer:
                 ).fetchall()
             ],
         }
+
+    def set_driver_name(self, driver_name: str) -> dict[str, Any]:
+        """Persist the player's chosen career identity without changing career progress."""
+        name = " ".join(str(driver_name or "").strip().split())
+        if not name:
+            raise ValueError("Enter a driver name to continue.")
+        if len(name) > 32:
+            raise ValueError("Driver name must be 32 characters or fewer.")
+        if any(ord(char) < 32 for char in name):
+            raise ValueError("Driver name contains unsupported characters.")
+        self.conn.execute(
+            "UPDATE nexus_profile SET driver_name = ?, updated_at = ? WHERE id = 1",
+            (name, _now()),
+        )
+        self.conn.commit()
+        return self.snapshot()
 
     def claim_objective(self, objective_id: str) -> dict[str, Any]:
         objective = next((o for o in OBJECTIVES if o["id"] == str(objective_id)), None)

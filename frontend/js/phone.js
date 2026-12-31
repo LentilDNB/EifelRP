@@ -7614,13 +7614,20 @@ function connectWS() {
     let msg;
     try { msg = JSON.parse(ev.data); } catch { return; }
     switch (msg.type) {
-      case "phone_opened":
-        speakGps("Welcome back. NEXUS OS is online. All systems are online. Where would you like to go?", {
-          forcePreview: true,
-          voiceNameOverride: "male",
-          urgent: true,
+      case "phone_opened": {
+        const greeting = "Welcome back. NEXUS OS is online. All systems are online. Where would you like to go?";
+        showNotif("NEXUS OS", greeting, "N", 6200);
+        // WebView2 can expose its voice list shortly after the overlay is shown.
+        // Retry after voice initialization so the first phone-open greeting is not lost.
+        [180, 700, 1450].forEach((delay, index) => {
+          setTimeout(() => {
+            if (index === 0 || !window.speechSynthesis?.speaking) {
+              speakGps(greeting, { forcePreview: true, voiceNameOverride: "male", urgent: true });
+            }
+          }, delay);
         });
         break;
+      }
       case "init":
         applyInitSnapshot(msg);
         break;

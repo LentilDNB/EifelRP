@@ -236,6 +236,7 @@ class EifelCompanionApp:
         self.server.add_route("GET", "/api/health", self._api_health)
         self.server.add_route("GET", "/api/nexus", self._api_nexus_snapshot)
         self.server.add_route("POST", "/api/nexus/objectives/claim", self._api_nexus_claim)
+        self.server.add_route("POST", "/api/nexus/profile", self._api_nexus_profile)
         self.server.add_route("GET", "/api/telemetry", self._api_telemetry)
         self.server.add_route("GET", "/api/phone/sync", self._api_phone_sync)
         self.server.add_route("GET", "/api/pois", self._api_list_pois)
@@ -385,6 +386,12 @@ class EifelCompanionApp:
     async def _api_nexus_claim(self, req: HttpRequest, _params: dict[str, str]) -> tuple[int, Any]:
         body = req.json()
         snapshot = self.nexus.claim_objective(str(body.get("objective_id") or ""))
+        await self.server.broadcast_json({"type": "nexus_updated", "nexus": snapshot})
+        return 200, snapshot
+
+    async def _api_nexus_profile(self, req: HttpRequest, _params: dict[str, str]) -> tuple[int, Any]:
+        body = req.json()
+        snapshot = self.nexus.set_driver_name(str(body.get("driver_name") or ""))
         await self.server.broadcast_json({"type": "nexus_updated", "nexus": snapshot})
         return 200, snapshot
 
