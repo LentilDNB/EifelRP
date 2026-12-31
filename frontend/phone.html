@@ -250,7 +250,7 @@
               </div>
               <span>Messages</span>
             </button>
-            <a class="app-tile" href="/nexus.html" target="_blank" rel="noopener" aria-label="Open NEXUS RP career network">
+            <button class="app-tile nav-item" data-open="nexus" data-idx="9" aria-label="Open NEXUS RP career network">
               <div class="app-icon" style="color:#65e8ff;background:linear-gradient(145deg,#17364a,#171b36);border:1px solid #65e8ff66;box-shadow:0 0 18px #65e8ff22">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
                   <path d="M12 2.8 20 7v10l-8 4.2L4 17V7z" fill="currentColor" fill-opacity=".1"/>
@@ -259,7 +259,7 @@
                 </svg>
               </div>
               <span style="color:#65e8ff">NEXUS RP</span>
-            </a>
+            </button>
           </div>
 
           <!-- Home FM Radio Mini Player Bar -->
@@ -287,6 +287,16 @@
             <input class="cp-vol-slider" id="cpm-vol-slider" type="range" min="0" max="100" value="55" aria-label="FM Radio volume" />
             <span class="cp-vol-pct" id="cpm-vol-pct">55%</span>
           </div>
+        </section>
+
+        <!-- SCREEN: NEXUS RP CAREER NETWORK -->
+        <section class="screen screen-nexus" id="screen-nexus">
+          <div class="nexus-phone-bar">
+            <button class="pm-btn" data-open="home">‹ Home</button>
+            <span>NEXUS RP · CAREER NETWORK</span>
+            <button class="pm-btn" id="nexus-refresh-btn" title="Reload NEXUS RP">↻</button>
+          </div>
+          <iframe class="nexus-phone-frame" id="nexus-phone-frame" src="/nexus.html" title="NEXUS RP Career Network" loading="lazy"></iframe>
         </section>
 
         <!-- SCREEN: MAPS -->
