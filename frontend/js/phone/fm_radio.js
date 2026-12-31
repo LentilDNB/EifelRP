@@ -12,7 +12,7 @@ export function createFmRadioController({ state, isShell, showNotif, renderFocus
   let duckCurrent = 1.0;
 
   function isRemoteControlMode() {
-    return !isShell && Boolean(state.remoteAudioHost);
+    return !isShell && Boolean(state.remoteAudioHost) && state.carplay.current?.source !== "local_music";
   }
 
   function stopLocalAudioSilent() {
@@ -27,7 +27,7 @@ export function createFmRadioController({ state, isShell, showNotif, renderFocus
   }
 
   function publishPlaybackState(force = false) {
-    if (!isShell) return;
+    if (!isShell || state.carplay.current?.source === "local_music") return;
     const cp = state.carplay;
     const st = cp.current
       ? {
@@ -148,8 +148,9 @@ export function createFmRadioController({ state, isShell, showNotif, renderFocus
   function getActiveCarPlayList() {
     const cp = state.carplay;
     if (cp.tab === "nearby") return cp.nearby || [];
-    if (cp.tab === "search") return cp.searchResults || [];
+    if (cp.tab === "search" || cp.tab === "synthwave" || cp.tab === "chillwave") return cp.searchResults || [];
     if (cp.tab === "saved") return cp.favorites || [];
+    if (cp.tab === "mymusic") return cp.myMusic || [];
     return cp.presets || [];
   }
 
@@ -634,6 +635,15 @@ export function createFmRadioController({ state, isShell, showNotif, renderFocus
     }
     const freqEl = document.getElementById("cp-freq-badge");
     const locEl = document.getElementById("cp-loc-badge");
+    const artworkEl = document.getElementById("cp-now-artwork");
+    if (artworkEl) {
+      const artwork = st?.artwork_url || "";
+      artworkEl.classList.toggle("hidden", !artwork);
+      if (artwork && artworkEl.src !== artwork) artworkEl.src = artwork;
+      if (!artwork) artworkEl.removeAttribute("src");
+      artworkEl.alt = st?.artist ? `Album artwork for ${st.artist}` : "Album artwork";
+    }
+    if (nowCard) nowCard.classList.toggle("has-artwork", Boolean(st?.artwork_url));
     const favBtn = document.getElementById("cp-fav-btn");
     const nameEl = document.getElementById("cp-now-name");
     const subEl = document.getElementById("cp-now-sub");
@@ -641,7 +651,8 @@ export function createFmRadioController({ state, isShell, showNotif, renderFocus
     if (freqEl) freqEl.textContent = st?.freq || "FM";
     if (locEl) {
       const locParts = [];
-      if (st?.city) locParts.push(st.city);
+      if (st?.source === "local_music") locParts.push(st.album || "MY MUSIC");
+      else if (st?.city) locParts.push(st.city);
       if (typeof st?.distance_km === "number") locParts.push(`${st.distance_km.toFixed(0)} km`);
       locEl.textContent = locParts.join(" · ") || "Eifel";
     }
@@ -656,7 +667,9 @@ export function createFmRadioController({ state, isShell, showNotif, renderFocus
       subEl.textContent = cp.statusNote
         ? cp.statusNote
         : st
-        ? `${st.genre || "Live Radio"}${isPlaying ? " · Streaming live" : " · Ready to tune"}${hostTag}`
+        ? st.source === "local_music"
+          ? `${st.artist || "Unknown artist"} · ${st.album || "Local track"}${isPlaying ? " · Playing" : " · Ready"}`
+          : `${st.genre || "Live Radio"}${isPlaying ? " · Streaming live" : " · Ready to tune"}${hostTag}`
         : "Pick Eifel FM, Nearby GPS, or Search";
     }
     if (playBtn) playBtn.textContent = isPlaying || isBuf ? "⏸" : "▶";
@@ -690,7 +703,11 @@ export function createFmRadioController({ state, isShell, showNotif, renderFocus
     const searchBar = document.getElementById("cp-search-bar");
     const searchHint = document.getElementById("cp-search-hint");
     const customForm = document.getElementById("cp-custom-form");
+    const libraryTools = document.getElementById("cp-library-tools");
+    const libraryCount = document.getElementById("cp-library-count");
     if (searchBar) searchBar.classList.toggle("hidden", cp.tab !== "search");
+    if (libraryTools) libraryTools.classList.toggle("hidden", cp.tab !== "mymusic");
+    if (libraryCount) libraryCount.textContent = `${(cp.myMusic || []).length} track${(cp.myMusic || []).length === 1 ? "" : "s"} in this session`;
     if (customForm) customForm.classList.toggle("hidden", !cp.customOpen);
     if (searchHint) {
       if (cp.searchLoading) searchHint.textContent = `Searching "${cp.searchQuery}"…`;
@@ -717,6 +734,10 @@ export function createFmRadioController({ state, isShell, showNotif, renderFocus
           : "Enter your city, ZIP code, station name, or genre above.";
       } else if (cp.tab === "saved") {
         empty.textContent = "Tap ☆ on any station to save it here for quick tuning.";
+      } else if (cp.tab === "mymusic") {
+        empty.textContent = "Add audio files from your device. Embedded artist, title, album and cover-art tags are read automatically where available.";
+      } else if (cp.tab === "synthwave" || cp.tab === "chillwave") {
+        empty.textContent = cp.searchLoading ? "Finding stations…" : "No stations found yet. Try Search for another station or genre.";
       } else {
         empty.textContent = "Loading Eifel FM stations…";
       }
@@ -735,7 +756,7 @@ export function createFmRadioController({ state, isShell, showNotif, renderFocus
       const freq = document.createElement("span");
       freq.className = "cp-st-freq";
       freq.style.setProperty("--st-accent", item.accent || "#38bdf8");
-      freq.textContent = item.freq || "FM";
+      freq.textContent = item.source === "local_music" ? "♫" : item.freq || "FM";
 
       const body = document.createElement("div");
       body.className = "cp-st-body";
@@ -746,11 +767,23 @@ export function createFmRadioController({ state, isShell, showNotif, renderFocus
       sub.className = "cp-st-sub";
       const meta = [];
       if (typeof item.distance_km === "number") meta.push(`${item.distance_km.toFixed(0)} km`);
-      if (item.city) meta.push(item.city);
-      if (item.genre) meta.push(item.genre);
+      if (item.source === "local_music") {
+        if (item.artist) meta.push(item.artist);
+        if (item.album) meta.push(item.album);
+      } else {
+        if (item.city) meta.push(item.city);
+        if (item.genre) meta.push(item.genre);
+      }
       sub.textContent = meta.join(" · ") || "Live Stream";
       body.append(nm, sub);
 
+      if (item.artwork_url) {
+        const cover = document.createElement("img");
+        cover.className = "cp-st-cover";
+        cover.src = item.artwork_url;
+        cover.alt = "";
+        mainBtn.append(cover);
+      }
       mainBtn.append(freq, body);
       mainBtn.addEventListener("click", () => {
         if (active && (isPlaying || isBuf)) stopCarPlayAudio(false);
@@ -771,6 +804,91 @@ export function createFmRadioController({ state, isShell, showNotif, renderFocus
     }
     if (state.screen === "carplay") renderFocus();
     if (isShell) publishPlaybackState(false);
+  }
+
+  function decodeId3Text(bytes, encoding) {
+    try {
+      if (encoding === 1) return new TextDecoder("utf-16").decode(bytes).replace(/\\0+$/g, "").trim();
+      if (encoding === 2) return new TextDecoder("utf-16be").decode(bytes).replace(/\\0+$/g, "").trim();
+      if (encoding === 3) return new TextDecoder("utf-8").decode(bytes).replace(/\\0+$/g, "").trim();
+      return new TextDecoder("iso-8859-1").decode(bytes).replace(/\\0+$/g, "").trim();
+    } catch { return ""; }
+  }
+
+  async function readLocalMusicTags(file) {
+    const buffer = await file.slice(0, Math.min(file.size, 12 * 1024 * 1024)).arrayBuffer();
+    const bytes = new Uint8Array(buffer);
+    if (bytes.length < 10 || String.fromCharCode(...bytes.slice(0, 3)) !== "ID3") return {};
+    const version = bytes[3];
+    const tagSize = ((bytes[6] & 0x7f) << 21) | ((bytes[7] & 0x7f) << 14) | ((bytes[8] & 0x7f) << 7) | (bytes[9] & 0x7f);
+    const end = Math.min(bytes.length, 10 + tagSize);
+    const tags = {};
+    let artwork = null;
+    for (let pos = 10; pos + 10 <= end;) {
+      const id = String.fromCharCode(...bytes.slice(pos, pos + 4));
+      if (!/^[A-Z0-9]{4}$/.test(id)) break;
+      const size = version === 4
+        ? ((bytes[pos + 4] & 0x7f) << 21) | ((bytes[pos + 5] & 0x7f) << 14) | ((bytes[pos + 6] & 0x7f) << 7) | (bytes[pos + 7] & 0x7f)
+        : ((bytes[pos + 4] << 24) | (bytes[pos + 5] << 16) | (bytes[pos + 6] << 8) | bytes[pos + 7]);
+      if (!size || pos + 10 + size > end) break;
+      const frame = bytes.slice(pos + 10, pos + 10 + size);
+      if (["TIT2", "TPE1", "TALB"].includes(id) && frame.length > 1) {
+        tags[id] = decodeId3Text(frame.slice(1), frame[0]);
+      } else if (id === "APIC" && frame.length > 5 && !artwork) {
+        const enc = frame[0];
+        let mimeEnd = 1;
+        while (mimeEnd < frame.length && frame[mimeEnd] !== 0) mimeEnd++;
+        const mime = new TextDecoder("iso-8859-1").decode(frame.slice(1, mimeEnd)) || "image/jpeg";
+        let descStart = mimeEnd + 2;
+        const step = enc === 1 || enc === 2 ? 2 : 1;
+        while (descStart + step <= frame.length && !(frame[descStart] === 0 && (step === 1 || frame[descStart + 1] === 0))) descStart += step;
+        const imageStart = Math.min(frame.length, descStart + step);
+        if (imageStart < frame.length) artwork = new Blob([frame.slice(imageStart)], { type: mime });
+      }
+      pos += 10 + size;
+    }
+    return { title: tags.TIT2 || "", artist: tags.TPE1 || "", album: tags.TALB || "", artwork };
+  }
+
+  async function addLocalMusicFiles(files) {
+    const cp = state.carplay;
+    const incoming = Array.from(files || []).filter((file) => file && file.type.startsWith("audio/"));
+    if (!incoming.length) {
+      showNotif("My Music", "Choose supported audio files to add.", "!", 2400, "warn");
+      return;
+    }
+    let added = 0;
+    for (const file of incoming) {
+      try {
+        const tags = await readLocalMusicTags(file);
+        const streamUrl = URL.createObjectURL(file);
+        const artworkUrl = tags.artwork ? URL.createObjectURL(tags.artwork) : "";
+        const cleanName = file.name.replace(/\\.[^.]+$/, "");
+        const track = {
+          id: `local_${file.size}_${file.lastModified}_${cleanName}`,
+          name: tags.title || cleanName,
+          artist: tags.artist || "Unknown artist",
+          album: tags.album || "Local files",
+          genre: "My Music",
+          freq: "LOCAL",
+          stream_url: streamUrl,
+          artwork_url: artworkUrl,
+          source: "local_music",
+        };
+        if (!cp.myMusic.some((item) => item.id === track.id)) {
+          cp.myMusic.push(track);
+          added++;
+        } else {
+          URL.revokeObjectURL(streamUrl);
+          if (artworkUrl) URL.revokeObjectURL(artworkUrl);
+        }
+      } catch (err) {
+        showNotif("My Music", `Could not read ${file.name}`, "!", 2200, "warn");
+      }
+    }
+    cp.tab = "mymusic";
+    renderCarPlay();
+    showNotif("My Music", `${added} track${added === 1 ? "" : "s"} added to this session`, "♫", 2200);
   }
 
   function bindCarPlayEvents() {
@@ -844,7 +962,11 @@ export function createFmRadioController({ state, isShell, showNotif, renderFocus
         const tab = btn.dataset.cpTab || "eifel";
         state.carplay.tab = tab;
         state.focusIndex = 0;
-        renderCarPlay();
+        if (tab === "synthwave" || tab === "chillwave") {
+          runCarPlaySearch(tab);
+        } else {
+          renderCarPlay();
+        }
         if (tab === "nearby" && !state.carplay.nearbyLoaded && !state.carplay.nearbyLoading) {
           syncCarPlayNearby();
         }
@@ -866,6 +988,10 @@ export function createFmRadioController({ state, isShell, showNotif, renderFocus
       renderCarPlay();
     });
     document.getElementById("cp-custom-save-btn")?.addEventListener("click", saveCustomCarPlayStation);
+    document.getElementById("cp-library-input")?.addEventListener("change", (ev) => {
+      addLocalMusicFiles(ev.target.files);
+      ev.target.value = "";
+    });
   }
 
   return {
