@@ -41,10 +41,11 @@ export function createGpsVoiceController({
     const list = state.gpsVoiceAvailable;
     if (!list.length) return null;
     const femaleHints = ["zira", "hazel", "aria", "jenny", "sonia", "susan", "eva", "katja", "female"];
-    const maleHints = ["david", "mark", "george", "guy", "ryan", "christopher", "stefan", "male"];
+    const maleHints = ["george", "ryan", "daniel", "oliver", "thomas", "david", "mark", "guy", "christopher", "stefan", "male"];
     const hints = wantFemale ? femaleHints : maleHints;
     const eng = list.filter((v) => String(v.lang || "").toLowerCase().startsWith("en"));
-    const pool = eng.length ? eng : list;
+    const british = eng.filter((v) => String(v.lang || "").toLowerCase().startsWith("en-gb"));
+    const pool = !wantFemale && british.length ? british : (eng.length ? eng : list);
     for (const h of hints) {
       const hit = pool.find((v) => String(v.name || "").toLowerCase().includes(h));
       if (hit) return hit;
