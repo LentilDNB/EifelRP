@@ -281,6 +281,7 @@ const state = {
   overlayGameActive: true,
   remoteAudioHost: false,
   carplay: {
+    myMusic: [],
     presets: [],
     favorites: [],
     nearby: [],
