@@ -854,7 +854,7 @@ export function createFmRadioController({ state, isShell, showNotif, renderFocus
 
   async function addLocalMusicFiles(files) {
     const cp = state.carplay;
-    const incoming = Array.from(files || []).filter((file) => file && file.type.startsWith("audio/"));
+    const incoming = Array.from(files || []).filter((file) => file && (file.type.startsWith("audio/") || /\\.(mp3|m4a|aac|flac|ogg|wav)$/i.test(file.name)));
     if (!incoming.length) {
       showNotif("My Music", "Choose supported audio files to add.", "!", 2400, "warn");
       return;
@@ -990,10 +990,12 @@ export function createFmRadioController({ state, isShell, showNotif, renderFocus
       renderCarPlay();
     });
     document.getElementById("cp-custom-save-btn")?.addEventListener("click", saveCustomCarPlayStation);
-    document.getElementById("cp-library-input")?.addEventListener("change", (ev) => {
-      addLocalMusicFiles(ev.target.files);
-      ev.target.value = "";
-    });
+    for (const inputId of ["cp-library-input", "cp-library-folder-input"]) {
+      document.getElementById(inputId)?.addEventListener("change", (ev) => {
+        addLocalMusicFiles(ev.target.files);
+        ev.target.value = "";
+      });
+    }
   }
 
   return {
