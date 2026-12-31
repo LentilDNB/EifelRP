@@ -1,4 +1,4 @@
-name: NEXUS RP validation
+name: NEXUS OS validation
 on:
   push:
     branches: [nexus-rp-development, nexus-rp-test-2]
@@ -27,23 +27,23 @@ jobs:
               try:
                   nexus = NexusCareer(db)
                   snapshot = nexus.snapshot()
-                  assert snapshot["product"] == "NEXUS RP"
+                  assert snapshot["product"] == "NEXUS OS"
                   assert snapshot["rank"]["name"] == "Unknown Driver"
                   assert len(snapshot["objectives"]) >= 5
                   assert snapshot["wallet"]["balance"] >= 0
               finally:
                   db.close()
-          print("NEXUS RP database smoke test passed")
+          print("NEXUS OS database smoke test passed")
           PY
-      - name: Package Windows test build
+      - name: Package Windows final build
         run: |
-          zip -r NEXUS-RP-test-2.zip . \
+          zip -r NEXUS-OS-final.zip . \
             -x ".git/*" "*/__pycache__/*" "*.pyc" ".venv/*" "venv/*" \
                "data/eifel_rpg.db" "data/eifel_rpg.db-shm" "data/eifel_rpg.db-wal"
-      - name: Upload test build
+      - name: Upload final build
         uses: actions/upload-artifact@v4
         with:
-          name: NEXUS-RP-test-2
-          path: NEXUS-RP-test-2.zip
+          name: NEXUS-OS-final
+          path: NEXUS-OS-final.zip
           if-no-files-found: error
           retention-days: 14
