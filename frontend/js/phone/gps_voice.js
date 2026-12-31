@@ -269,7 +269,7 @@ export function createGpsVoiceController({
       const stCode = Number(state.telemetry?.status_code ?? 2);
       if (state.telemetry?.connected && stCode !== 2 && stCode !== 3) return;
     }
-    const vol = Math.max(0, Math.min(1, Number(state.overlayCfg.gps_voice_volume ?? 0.85)));
+    const vol = Math.max(0, Math.min(1, Number(opts.volumeOverride ?? state.overlayCfg.gps_voice_volume ?? 0.85)));
     if (vol <= 0.01) return;
 
     const nowMs = performance.now();
