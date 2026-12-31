@@ -7614,6 +7614,13 @@ function connectWS() {
     let msg;
     try { msg = JSON.parse(ev.data); } catch { return; }
     switch (msg.type) {
+      case "phone_opened":
+        speakGps("Good evening. NEXUS OS is online. All systems are ready. Where would you like to go?", {
+          forcePreview: true,
+          voiceNameOverride: "male",
+          urgent: true,
+        });
+        break;
       case "init":
         applyInitSnapshot(msg);
         break;
