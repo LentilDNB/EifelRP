@@ -1,7 +1,7 @@
 name: NEXUS RP validation
 on:
   push:
-    branches: [nexus-rp-development]
+    branches: [nexus-rp-development, nexus-rp-test-2]
   pull_request:
     branches: [main]
 jobs:
@@ -24,11 +24,26 @@ jobs:
           with TemporaryDirectory() as tmp:
               root = Path(tmp)
               db = EifelDatabase(root / "career.db", root / "pois.json")
-              nexus = NexusCareer(db)
-              snapshot = nexus.snapshot()
-              assert snapshot["product"] == "NEXUS RP"
-              assert snapshot["rank"]["name"] == "Unknown Driver"
-              assert len(snapshot["objectives"]) >= 5
-              db.close()
+              try:
+                  nexus = NexusCareer(db)
+                  snapshot = nexus.snapshot()
+                  assert snapshot["product"] == "NEXUS RP"
+                  assert snapshot["rank"]["name"] == "Unknown Driver"
+                  assert len(snapshot["objectives"]) >= 5
+                  assert snapshot["wallet"]["balance"] >= 0
+              finally:
+                  db.close()
           print("NEXUS RP database smoke test passed")
           PY
+      - name: Package Windows test build
+        run: |
+          zip -r NEXUS-RP-test-2.zip . \
+            -x ".git/*" "*/__pycache__/*" "*.pyc" ".venv/*" "venv/*" \
+               "data/eifel_rpg.db" "data/eifel_rpg.db-shm" "data/eifel_rpg.db-wal"
+      - name: Upload test build
+        uses: actions/upload-artifact@v4
+        with:
+          name: NEXUS-RP-test-2
+          path: NEXUS-RP-test-2.zip
+          if-no-files-found: error
+          retention-days: 14
