@@ -108,3 +108,176 @@ button:focus-visible, [role="button"]:focus-visible {
     transition: border-color .2s ease, box-shadow .2s ease, background .2s ease;
   }
 }
+
+
+/* NEXUS AFTER DARK — home experience */
+.nexus-wordmark {
+  margin: 9px 0 7px;
+  color: #f2fbff;
+  font-family: var(--nexus-display);
+  font-size: clamp(21px, 5vw, 29px);
+  font-weight: 700;
+  letter-spacing: .2em;
+  line-height: 1;
+  text-shadow: 0 0 18px rgba(0, 229, 255, .28), 0 0 34px rgba(168, 85, 247, .16);
+}
+.nexus-wordmark span {
+  display: block;
+  margin-top: 5px;
+  color: var(--nexus-cyan);
+  font-family: var(--mono);
+  font-size: 8px;
+  font-weight: 600;
+  letter-spacing: .24em;
+}
+.nexus-afterdark {
+  position: relative;
+  overflow: hidden;
+  margin: 10px 0 12px;
+  padding: 13px;
+  border: 1px solid rgba(0, 229, 255, .24);
+  border-radius: 17px;
+  background:
+    radial-gradient(ellipse at 100% 0%, rgba(168, 85, 247, .18), transparent 52%),
+    radial-gradient(ellipse at 0% 100%, rgba(0, 229, 255, .10), transparent 55%),
+    linear-gradient(145deg, rgba(13, 24, 45, .96), rgba(7, 11, 22, .96));
+  box-shadow: 0 12px 32px rgba(0, 0, 0, .32), inset 0 1px 0 rgba(255,255,255,.06);
+}
+.nexus-afterdark::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 42%;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, var(--nexus-violet), var(--nexus-cyan));
+  box-shadow: 0 0 14px rgba(0, 229, 255, .6);
+}
+.nad-topline {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.nad-kicker {
+  color: var(--nexus-cyan);
+  font-family: var(--mono);
+  font-size: 8px;
+  font-weight: 700;
+  letter-spacing: .17em;
+}
+.nad-topline h2 {
+  margin: 3px 0 2px;
+  color: #f4fbff;
+  font-family: var(--nexus-display);
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: .1em;
+  line-height: 1;
+}
+.nad-topline p {
+  margin: 4px 0 0;
+  color: #9bb0c8;
+  font-size: 9px;
+  letter-spacing: .02em;
+}
+.nad-live {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 7px;
+  border: 1px solid rgba(92, 255, 177, .25);
+  border-radius: 99px;
+  color: #8affc5;
+  font: 700 7px var(--mono);
+  letter-spacing: .1em;
+  white-space: nowrap;
+}
+.nad-live i {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #5cffb1;
+  box-shadow: 0 0 8px #5cffb1;
+}
+.nad-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 7px;
+}
+.nad-action {
+  position: relative;
+  display: grid;
+  grid-template-columns: 26px minmax(0, 1fr);
+  grid-template-rows: auto auto;
+  align-items: center;
+  column-gap: 7px;
+  min-width: 0;
+  padding: 9px 8px;
+  border: 1px solid rgba(151, 190, 220, .14);
+  border-radius: 11px;
+  color: #eefaff;
+  background: rgba(7, 13, 26, .72);
+  text-align: left;
+  cursor: pointer;
+  transition: transform .16s ease, border-color .16s ease, background .16s ease;
+}
+.nad-action:hover, .nad-action:focus-visible {
+  border-color: rgba(0, 229, 255, .48);
+  background: rgba(10, 29, 46, .92);
+}
+.nad-action:active { transform: scale(.975); }
+.nad-action-icon {
+  grid-row: 1 / span 2;
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 8px;
+  color: var(--nexus-cyan);
+  background: rgba(0, 229, 255, .1);
+  font-size: 16px;
+  text-shadow: 0 0 12px rgba(0, 229, 255, .5);
+}
+.nad-action strong {
+  overflow: hidden;
+  color: #f4fbff;
+  font: 700 9px var(--nexus-display);
+  letter-spacing: .07em;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.nad-action small {
+  overflow: hidden;
+  margin-top: 2px;
+  color: #8da5bd;
+  font: 500 8px var(--mono);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.nad-contract .nad-action-icon { color: #d8ff3e; background: rgba(216, 255, 62, .1); }
+.nad-ring .nad-action-icon { color: #c084fc; background: rgba(168, 85, 247, .13); }
+.nad-radio .nad-action-icon { color: #ff5cdb; background: rgba(255, 59, 212, .12); }
+
+#screen-carplay .app-header h1::after {
+  content: " // SOUND SYSTEM";
+  color: var(--nexus-cyan);
+  font: 600 8px var(--mono);
+  letter-spacing: .1em;
+  vertical-align: middle;
+}
+#screen-profile .prof-rank-kicker {
+  color: var(--nexus-cyan);
+  font-family: var(--mono);
+  letter-spacing: .13em;
+}
+#screen-profile .prof-rank-title {
+  font-family: var(--nexus-display);
+  letter-spacing: .04em;
+}
+@media (max-width: 360px) {
+  .nexus-afterdark { padding: 10px; }
+  .nad-action { padding: 8px 6px; column-gap: 5px; }
+  .nad-action strong { font-size: 8px; }
+}
