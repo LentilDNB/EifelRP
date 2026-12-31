@@ -7622,7 +7622,7 @@ function connectWS() {
         [180, 700, 1450].forEach((delay, index) => {
           setTimeout(() => {
             if (index === 0 || !window.speechSynthesis?.speaking) {
-              speakGps(greeting, { forcePreview: true, voiceNameOverride: "male", urgent: true });
+              speakGps(greeting, { forcePreview: true, voiceNameOverride: "male", volumeOverride: 0.95, urgent: true });
             }
           }, delay);
         });
