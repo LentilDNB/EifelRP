@@ -163,7 +163,7 @@
 .cp-library-tools > div { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
 .cp-library-tools strong { color: var(--nad-cyan); font: 800 10px "Chakra Petch",sans-serif; letter-spacing: .1em; }
 .cp-library-tools span { color: rgba(225,235,255,.62); font-size: 10px; }
-#cp-library-input { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+#cp-library-input,#cp-library-folder-input { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
 .cp-library-pick { display: inline-flex; align-items: center; justify-content: center; white-space: nowrap; cursor: pointer; }
 #screen-carplay .cp-now-eq.has-artwork { width: 74px; height: 74px; min-width: 74px; border-radius: 12px; overflow: hidden; padding: 0; }
 .cp-now-artwork { display: block; width: 100%; height: 100%; object-fit: cover; }
