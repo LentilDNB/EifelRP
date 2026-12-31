@@ -29,7 +29,7 @@
 <script>
 const $=id=>document.getElementById(id);const money=n=>new Intl.NumberFormat("de-DE",{style:"currency",currency:"EUR",maximumFractionDigits:0}).format(Number(n||0));
 function render(data){
- $("connection").textContent="● NEXUS OS ONLINE";$("driverName").value=data.driver_name||"";$("welcomeName").textContent=data.driver_name?", "+data.driver_name:"";$("rank").textContent=data.rank.name;$("rankTitle").textContent=data.rank.title+" · "+data.xp.toLocaleString()+" reputation XP";$("xp").textContent=data.xp.toLocaleString()+" XP";$("progress").style.width=data.progress_to_next+"%";$("progressLabel").textContent=data.progress_to_next+"%";
+ $("connection").textContent="● NEXUS OS ONLINE";if(document.activeElement!==$("driverName"))$("driverName").value=data.driver_name||"";$("welcomeName").textContent=data.driver_name?", "+data.driver_name:"";$("rank").textContent=data.rank.name;$("rankTitle").textContent=data.rank.title+" · "+data.xp.toLocaleString()+" reputation XP";$("xp").textContent=data.xp.toLocaleString()+" XP";$("progress").style.width=data.progress_to_next+"%";$("progressLabel").textContent=data.progress_to_next+"%";
  $("nextRank").textContent=data.next_rank?"NEXT RANK // "+data.next_rank.name+" AT "+data.next_rank.xp.toLocaleString()+" XP":"MAXIMUM RANK ACHIEVED · NORDSCHLEIFE KING";
  $("balance").textContent=money(data.wallet.balance);$("earned").textContent=money(data.stats.total_earned);$("fines").textContent=money(data.stats.total_fines);
  $("contracts").textContent=data.stats.contracts;$("laps").textContent=data.stats.laps;$("cars").textContent=data.stats.cars;$("clean").textContent=Number(data.stats.clean_km).toFixed(1)+" km";
