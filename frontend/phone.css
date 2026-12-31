@@ -5989,3 +5989,34 @@ body.shell-mode .status-bar:hover .dynamic-island {
     animation: none !important;
   }
 }
+
+
+/* --- NEXUS RP embedded phone app --- */
+.screen-nexus {
+  padding: 0;
+  overflow: hidden;
+  background: #070d16;
+}
+.nexus-phone-bar {
+  flex: 0 0 auto;
+  min-height: 39px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 4px 9px;
+  background: rgba(7, 15, 26, 0.98);
+  border-bottom: 1px solid rgba(101, 232, 255, 0.22);
+  color: #65e8ff;
+  font: 800 8px/1.2 var(--mono);
+  letter-spacing: .08em;
+}
+.nexus-phone-bar .pm-btn { flex: 0 0 auto; }
+.nexus-phone-frame {
+  display: block;
+  flex: 1 1 auto;
+  width: 100%;
+  min-height: 0;
+  border: 0;
+  background: #070d16;
+}
