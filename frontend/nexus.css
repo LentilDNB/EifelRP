@@ -1,0 +1,110 @@
+/*
+ * NEXUS OS — visual identity layer
+ * Kept separate from the legacy EifelOS styles so existing UI behavior
+ * and component selectors remain intact while the visual system evolves.
+ */
+@import url('https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap');
+
+:root {
+  color-scheme: dark;
+  --bezel: #090d18;
+  --bezel-hi: #26334c;
+  --screen-bg: #070b16;
+  --glass: rgba(10, 17, 34, 0.82);
+  --glass-border: rgba(0, 229, 255, 0.22);
+  --glass-specular: inset 0 1px 0 rgba(255, 255, 255, 0.09);
+  --text: #edfaff;
+  --muted: #8ca5bd;
+  --accent: #00e5ff;
+  --gold: #d8ff3e;
+  --green: #5cffb1;
+  --amber: #ffb84d;
+  --red: #ff456d;
+  --mono: "Space Grotesk", "Bahnschrift", "Segoe UI", sans-serif;
+  --sans: "Space Grotesk", "Bahnschrift", "Segoe UI", sans-serif;
+  --nexus-display: "Chakra Petch", "Bahnschrift", "Arial", sans-serif;
+  --nexus-violet: #a855f7;
+  --nexus-magenta: #ff3bd4;
+  --nexus-cyan: #00e5ff;
+  --nexus-lime: #d8ff3e;
+  --text-scale: 1;
+  --chrome-text-scale: 1;
+}
+
+html, body {
+  background: #050711;
+  color: var(--text);
+  font-family: var(--sans);
+}
+
+.phone-chassis {
+  background: linear-gradient(145deg, #52627d 0%, #111a2c 14%, #050811 52%, #24324c 100%);
+  box-shadow:
+    0 28px 90px rgba(0, 0, 0, .82),
+    0 0 34px rgba(0, 229, 255, .12),
+    inset 0 0 0 1px rgba(180, 220, 255, .22);
+}
+
+.phone-screen {
+  background:
+    radial-gradient(ellipse at 12% 0%, rgba(0, 229, 255, .13), transparent 42%),
+    radial-gradient(ellipse at 100% 72%, rgba(168, 85, 247, .13), transparent 44%),
+    linear-gradient(160deg, #0b1224 0%, #070b16 58%, #0b0d1b 100%);
+}
+
+.status-bar {
+  color: #eafaff;
+  border-bottom-color: rgba(0, 229, 255, .12);
+}
+
+.dynamic-island {
+  border: 1px solid rgba(0, 229, 255, .35);
+  background: linear-gradient(110deg, rgba(0, 229, 255, .12), rgba(168, 85, 247, .18));
+  box-shadow: 0 0 18px rgba(0, 229, 255, .12);
+}
+
+#di-text, .fm-kicker, .ob-kicker, .hero-sub {
+  font-family: var(--nexus-display);
+  letter-spacing: .12em;
+  text-transform: uppercase;
+}
+
+.screen h1, .screen h2, .screen h3,
+.hero-clock, .hc-model, .fm-title, .kbm-title {
+  font-family: var(--nexus-display);
+  letter-spacing: .035em;
+}
+
+.home-card, .app-tile, .hw-chip, .notif-banner,
+.fuel-modal-card, .kb-modal-card {
+  border-color: rgba(0, 229, 255, .18);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, .25), inset 0 1px 0 rgba(255, 255, 255, .045);
+}
+
+.app-tile:active, .nav-item:active, .fm-btn:active {
+  filter: brightness(1.22);
+}
+
+.app-icon, .nav-item.active, .hw-chip.lit-green {
+  color: var(--nexus-cyan);
+}
+
+.hero-clock {
+  text-shadow: 0 0 22px rgba(0, 229, 255, .24);
+}
+
+.hc-balance, .fm-amount {
+  color: var(--nexus-lime);
+  text-shadow: 0 0 16px rgba(216, 255, 62, .16);
+}
+
+button:focus-visible, [role="button"]:focus-visible {
+  outline: 2px solid var(--nexus-cyan);
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .dynamic-island {
+    transition: border-color .2s ease, box-shadow .2s ease, background .2s ease;
+  }
+}
