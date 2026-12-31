@@ -6004,6 +6004,11 @@ document.addEventListener("click", (ev) => {
   }
 });
 
+document.getElementById("nexus-refresh-btn")?.addEventListener("click", () => {
+  const frame = document.getElementById("nexus-phone-frame");
+  if (frame) frame.src = "/nexus.html?refresh=" + Date.now();
+});
+
 document.getElementById("pm-orient").addEventListener("click", toggleMapOrientation);
 if (isShell) {
   const startPhoneDrag = (ev) => {
