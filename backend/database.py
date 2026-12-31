@@ -101,10 +101,22 @@ class EifelDatabase:
         self.pois_json_path = pois_json_path
         self.db_path.parent.mkdir(parents=True, exist_ok=True)
 
+        # Preserve the existing EifelRP career database before the first schema
+        # upgrade. SQLite's backup API includes committed WAL content and leaves
+        # the live database untouched. Never copy or modify Assetto Corsa EVO saves.
+        had_existing_db = self.db_path.exists() and self.db_path.stat().st_size > 0
         self._conn = sqlite3.connect(str(self.db_path), check_same_thread=False)
         self._conn.row_factory = sqlite3.Row
         self._conn.execute("PRAGMA journal_mode=WAL;")
         self._conn.execute("PRAGMA synchronous=NORMAL;")
+        backup_path = self.db_path.parent / "backups" / "eifel_rpg_pre_nexus_backup.db"
+        if had_existing_db and not backup_path.exists():
+            backup_path.parent.mkdir(parents=True, exist_ok=True)
+            backup_conn = sqlite3.connect(str(backup_path))
+            try:
+                self._conn.backup(backup_conn)
+            finally:
+                backup_conn.close()
         self._init_schema()
         self._import_json_if_empty()
 
