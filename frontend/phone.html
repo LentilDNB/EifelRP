@@ -999,6 +999,7 @@
 
             <div class="cp-now-main">
               <div class="cp-now-eq" id="cp-now-eq">
+                <img id="cp-now-artwork" class="cp-now-artwork hidden" alt="Album artwork" />
                 <span class="eq-bar b1"></span>
                 <span class="eq-bar b2"></span>
                 <span class="eq-bar b3"></span>
@@ -1029,12 +1030,20 @@
           </div>
 
           <!-- Station Source Tabs -->
-          <div class="nexus-radio-note">DRUM &amp; BASS • JUNGLE • BREAKBEAT • NIGHT DRIVE</div>
-          <div class="cp-tabs" role="tablist">
+          <div class="nexus-radio-note">DRUM &amp; BASS • JUNGLE • SYNTHWAVE • CHILLWAVE • YOUR MUSIC</div>
+          <div class="cp-tabs nexus-radio-tabs" role="tablist">
             <button class="cp-tab nav-item active" id="cptab-eifel" data-cp-tab="eifel">Eifel FM</button>
             <button class="cp-tab nav-item" id="cptab-nearby" data-cp-tab="nearby">Nearby</button>
+            <button class="cp-tab nav-item" id="cptab-synthwave" data-cp-tab="synthwave">Synthwave</button>
+            <button class="cp-tab nav-item" id="cptab-chillwave" data-cp-tab="chillwave">Chillwave</button>
             <button class="cp-tab nav-item" id="cptab-search" data-cp-tab="search">Search</button>
             <button class="cp-tab nav-item" id="cptab-saved" data-cp-tab="saved">Saved</button>
+            <button class="cp-tab nav-item" id="cptab-mymusic" data-cp-tab="mymusic">My Music</button>
+          </div>
+          <div class="cp-library-tools hidden" id="cp-library-tools">
+            <div><strong>YOUR LOCAL LIBRARY</strong><span id="cp-library-count">No tracks added yet</span></div>
+            <label class="cp-go-btn cp-library-pick" for="cp-library-input">＋ Add music</label>
+            <input id="cp-library-input" type="file" accept="audio/*,.mp3,.m4a,.aac,.flac,.ogg,.wav" multiple />
           </div>
 
           <!-- Nearby GPS Sync Bar -->
