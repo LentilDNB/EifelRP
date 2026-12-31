@@ -1,4 +1,4 @@
-"""NEXUS RP career layer for EifelRP.
+"""NEXUS OS career layer for EifelRP.
 
 Adds persistent reputation, career ranks and claimable objectives without
 replacing EifelRP's existing economy, contracts, garage or telemetry systems.
@@ -132,7 +132,7 @@ class NexusCareer:
             })
         wallet = self.db.get_wallet()
         return {
-            "product": "NEXUS RP",
+            "product": "NEXUS OS",
             "tagline": "Powered by Eifel RP",
             "xp": xp,
             "rank": rank,
