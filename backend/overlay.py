@@ -437,6 +437,7 @@ class PhoneOverlayController:
         self.mode = "open"
         self.peek_until = 0.0
         self._animate_to(self.geom["y_open"], duration_sec=0.23, hide_after=False)
+        self.app.broadcast_threadsafe({"type": "phone_opened"})
         keep_topmost(self.hwnd)
         if allow_auto_mouse and bool(self.cfg.get("auto_mouse_on_open", True)):
             self._set_mouse_mode(True)
