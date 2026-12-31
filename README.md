@@ -8,7 +8,7 @@ An external, strictly **read-only** smartphone overlay companion and career RP l
 
 ## Features
 
-### Pull-Up Smartphone Overlay (`EifelOS`)
+### Pull-Up Smartphone Overlay (`NEXUS OS`)
 - Frameless Windows Edge WebView2 smartphone overlay that slides up over **Fullscreen, Borderless, Windowed, and Triple-Screen** setups.
 - Automatically activates only inside **Eifel Free Roam** and hides cleanly on Alt+Tab, main menus, replays, or other game modes.
 - Opens ready for mouse clicks by default (**Auto-Mouse on Open**), anchored at **Bottom-Left** so it never covers ACE's default bottom-right gauges (`F10` to show/hide, `ALT+M` to toggle click-through Driving Mode) — plus smooth GPU-accelerated app transitions, real Back navigation history, frosted-glass Home quick-status chips, live **Phone Scale**, **Text Size**, & **Opacity** sliders, click-and-drag repositioning, customizable in-app keybinds, selectable **Speed-Trap Sound** (*Radar Detector*, *Police Siren*, or *Off*), **GPS Voice (beta)**, a first-launch **Quick-Start Checklist**, and a **Driver Profile & Career Rank** screen.
@@ -43,7 +43,7 @@ An external, strictly **read-only** smartphone overlay companion and career RP l
 ### Messages & Special Quests
 - Milestone-driven inbox messages from Eifel contacts unlocking **8 Special Quests** (multi-stop deliveries, scenic tours, timed sprints, and Nordschleife challenges), plus live SMS threads from **NurbTaxi Dispatch** and **EifelRentals**.
 
-### EifelOS FM Radio
+### NEXUS OS FM Radio
 - **11 Local Eifel / Nürburgring FM Presets** (including **Radio Nürburgring @ RPR1. 87.7 FM**, SWR3, RPR1. Koblenz, SWR1 RP, bigFM, Rockland Radio, Radio Euskirchen, Antenne Koblenz, 1LIVE, WDR 2, and Deutschlandfunk) annotated with live GPS distance from your car.
 - **GPS Local Station Discovery & Global Search:** Discover live stations around your car's GPS position, search any real-world city, ZIP code, station name, or genre, save favorites, or add custom `https://` stream URLs.
 - Includes a **Home Screen mini-player & separate volume slider**, keeps streaming when the phone is pocketed (`F10`), and automatically pauses/resumes when Alt-Tabbing or leaving Free Roam (toggleable).
@@ -139,7 +139,7 @@ EifelRP/
 │   ├── qr.py                   # Zero-dependency ISO/IEC 18004 QR code SVG generator
 │   └── ws_server.py            # Pure-stdlib asyncio HTTP + RFC 6455 WebSocket server
 ├── frontend/
-│   ├── phone.html / phone.css / js/phone.js   # EifelOS smartphone UI
+│   ├── phone.html / phone.css / js/phone.js   # NEXUS OS smartphone UI
 │   ├── js/phone/               # Modular audio, GPS voice, FM radio, map artwork & transitions
 │   ├── index.html / styles.css / js/app.js    # Full desktop second-monitor map dashboard
 │   └── js/                     # Shared radar, vector map, tile layer & HUD modules
@@ -167,9 +167,9 @@ Released free and open source under the [MIT License](LICENSE).
 
 ---
 
-## NEXUS RP — Career Network (development)
+## NEXUS OS — Phone Operating System
 
-NEXUS RP is being integrated directly into EifelRP while retaining the existing telemetry, economy, Blitzer enforcement, contracts, garage, Nordschleife and CarPlay systems.
+NEXUS OS is the in-game phone operating system and interface, with NEXUS as its AI and intelligence engine. It is integrated directly into EifelRP while retaining the existing telemetry, economy, Blitzer enforcement, contracts, garage, Nordschleife and CarPlay systems.
 
 ### Current development branch
 
@@ -180,7 +180,7 @@ NEXUS RP is being integrated directly into EifelRP while retaining the existing 
 
 NEXUS reputation synchronizes from existing career activity: completed contracts and valid Nordschleife laps award XP, clean distance builds reputation, and speeding tickets reduce it. Objective rewards are checked against the existing SQLite career records on the server; the browser cannot simply submit an arbitrary XP amount.
 
-The phone home screen and main dashboard both link to NEXUS RP. The NEXUS profile and objective claims are stored in the existing EifelRP SQLite database, in separate `nexus_*` tables.
+The phone home screen runs NEXUS OS as its native operating-system interface; career progression is one of its built-in services. The NEXUS profile and objective claims are stored in the existing EifelRP SQLite database, in separate `nexus_*` tables.
 
 ### Preinstalled EvoRadio presets
 
