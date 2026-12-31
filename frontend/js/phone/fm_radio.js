@@ -810,10 +810,10 @@ export function createFmRadioController({ state, isShell, showNotif, renderFocus
 
   function decodeId3Text(bytes, encoding) {
     try {
-      if (encoding === 1) return new TextDecoder("utf-16").decode(bytes).replace(/\\0+$/g, "").trim();
-      if (encoding === 2) return new TextDecoder("utf-16be").decode(bytes).replace(/\\0+$/g, "").trim();
-      if (encoding === 3) return new TextDecoder("utf-8").decode(bytes).replace(/\\0+$/g, "").trim();
-      return new TextDecoder("iso-8859-1").decode(bytes).replace(/\\0+$/g, "").trim();
+      if (encoding === 1) return new TextDecoder("utf-16").decode(bytes).replace(/\0+$/g, "").trim();
+      if (encoding === 2) return new TextDecoder("utf-16be").decode(bytes).replace(/\0+$/g, "").trim();
+      if (encoding === 3) return new TextDecoder("utf-8").decode(bytes).replace(/\0+$/g, "").trim();
+      return new TextDecoder("iso-8859-1").decode(bytes).replace(/\0+$/g, "").trim();
     } catch { return ""; }
   }
 
@@ -865,7 +865,7 @@ export function createFmRadioController({ state, isShell, showNotif, renderFocus
         const tags = await readLocalMusicTags(file);
         const streamUrl = URL.createObjectURL(file);
         const artworkUrl = tags.artwork ? URL.createObjectURL(tags.artwork) : "";
-        const cleanName = file.name.replace(/\\.[^.]+$/, "");
+        const cleanName = file.name.replace(/\.[^.]+$/, "");
         const track = {
           id: `local_${file.size}_${file.lastModified}_${cleanName}`,
           name: tags.title || cleanName,
