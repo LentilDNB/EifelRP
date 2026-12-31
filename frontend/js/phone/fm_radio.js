@@ -628,6 +628,7 @@ export function createFmRadioController({ state, isShell, showNotif, renderFocus
     }
 
     const nowCard = document.getElementById("cp-now-card");
+    const eqEl = document.getElementById("cp-now-eq");
     if (nowCard) {
       nowCard.classList.toggle("playing", isPlaying);
       const accent = st?.accent || "#0ea5e9";
@@ -644,6 +645,7 @@ export function createFmRadioController({ state, isShell, showNotif, renderFocus
       artworkEl.alt = st?.artist ? `Album artwork for ${st.artist}` : "Album artwork";
     }
     if (nowCard) nowCard.classList.toggle("has-artwork", Boolean(st?.artwork_url));
+    if (eqEl) eqEl.classList.toggle("has-artwork", Boolean(st?.artwork_url));
     const favBtn = document.getElementById("cp-fav-btn");
     const nameEl = document.getElementById("cp-now-name");
     const subEl = document.getElementById("cp-now-sub");
